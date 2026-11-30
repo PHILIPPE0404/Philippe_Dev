@@ -4,116 +4,183 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mes sites web</title>
+<title>Mes sites</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f7f8fa;color:#20242b;font-family:Arial,sans-serif}
-.container{width:min(760px,calc(100% - 32px));margin:auto}
-header{padding:60px 0 35px}
-h1{font-size:32px;margin:0 0 10px}
-.intro{color:#68707c;line-height:1.6}
-main{padding:20px 0 70px}
-.heading{display:flex;justify-content:space-between;margin-bottom:16px}
-h2{font-size:18px;margin:0}
-#count{font-size:13px;color:#68707c}
-.list{display:grid;gap:10px}
-.site{
-display:flex;justify-content:space-between;align-items:center;
-padding:18px 20px;background:white;border:1px solid #e3e6eb;
-border-radius:10px;color:inherit;text-decoration:none
+* {
+    box-sizing: border-box;
 }
-.site:hover{border-color:#9aa4b2}
-.site strong{font-size:15px}
-.site span{font-size:13px;color:#68707c}
-.message{padding:18px;background:white;border:1px solid #e3e6eb;border-radius:10px;color:#68707c}
-footer{padding:20px 0;border-top:1px solid #e3e6eb;color:#858c96;font-size:12px}
+
+body {
+    margin: 0;
+    background: #ffffff;
+    color: #222222;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    padding: 45px 22px;
+}
+
+h1 {
+    font-size: 30px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.subtitle {
+    color: #777777;
+    font-size: 14px;
+    margin-bottom: 38px;
+}
+
+.section-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+#sites {
+    border-top: 1px solid #eeeeee;
+}
+
+.site {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 19px 4px;
+    border-bottom: 1px solid #eeeeee;
+    color: #222222;
+    text-decoration: none;
+    transition: color .15s;
+}
+
+.site:hover {
+    color: #666666;
+}
+
+.site-name {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.site-action {
+    font-size: 13px;
+    color: #888888;
+}
+
+#status {
+    color: #888888;
+    font-size: 13px;
+    padding: 20px 4px;
+}
+
+footer {
+    margin-top: 55px;
+    padding-top: 18px;
+    border-top: 1px solid #eeeeee;
+    color: #999999;
+    font-size: 12px;
+}
 </style>
 </head>
+
 <body>
+<div class="container">
 
-<header class="container">
-<h1>Mes sites web</h1>
-<p class="intro">Retrouvez ici les sites réalisés. Cliquez sur un site pour le consulter.</p>
-</header>
+    <h1>Mes sites</h1>
+    <div class="subtitle">
+        Découvrez les sites disponibles.
+    </div>
 
-<main class="container">
-<div class="heading">
-<h2>Sites disponibles</h2>
-<span id="count">Chargement...</span>
+    <div class="section-title">Tous les sites</div>
+
+    <div id="sites">
+        <div id="status">Chargement...</div>
+    </div>
+
+    <footer>
+        Mes sites web
+    </footer>
+
 </div>
-<section class="list" id="sites">
-<div class="message">Chargement des sites...</div>
-</section>
-</main>
-
-<footer><div class="container">Mes sites web</div></footer>
 
 <script>
-const GITHUB_OWNER="PHILIPPE0404";
-const GITHUB_REPO="Philippe_Dev";
-const GITHUB_BRANCH="main";
-const FOLDER="sites";
+const OWNER = "PHILIPPE0404";
+const REPO = "Philippe_Dev";
+const BRANCH = "main";
+const FOLDER = "sites";
 
-const list=document.getElementById("sites");
-const count=document.getElementById("count");
+const container = document.getElementById("sites");
 
-function prettyName(filename){
-return filename.replace(/\.html$/i,"")
-.replace(/[-_]+/g," ")
-.replace(/\b\p{L}/gu,l=>l.toLocaleUpperCase("fr"));
+function formatName(filename) {
+    return filename
+        .replace(/\.html$/i, "")
+        .replace(/[_-]+/g, " ");
 }
 
-async function loadProjects(){
-try{
-const url=`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${FOLDER}?ref=${GITHUB_BRANCH}`;
-const response=await fetch(url);
-if(!response.ok)throw new Error("Impossible de charger les sites.");
+async function loadSites() {
+    try {
+        const url = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FOLDER}?ref=${BRANCH}`;
 
-const files=await response.json();
-const projects=files
-.filter(f=>f.type==="file"&&/\.html$/i.test(f.name))
-.map(f=>({
-slug:f.name.replace(/\.html$/i,""),
-title:prettyName(f.name)
-}))
-.sort((a,b)=>a.title.localeCompare(b.title,"fr"));
+        const response = await fetch(url);
 
-list.replaceChildren();
-count.textContent=projects.length+" site"+(projects.length>1?"s":"");
+        if (!response.ok) {
+            throw new Error("Impossible de charger les sites.");
+        }
 
-if(!projects.length){
-const msg=document.createElement("div");
-msg.className="message";
-msg.textContent="Aucun site disponible pour le moment.";
-list.append(msg);
-return;
+        const files = await response.json();
+
+        const sites = files
+            .filter(file =>
+                file.type === "file" &&
+                file.name.toLowerCase().endsWith(".html")
+            )
+            .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+
+        container.replaceChildren();
+
+        if (sites.length === 0) {
+            const status = document.createElement("div");
+            status.id = "status";
+            status.textContent = "Aucun site disponible.";
+            container.appendChild(status);
+            return;
+        }
+
+        sites.forEach(file => {
+            const slug = file.name.replace(/\.html$/i, "");
+
+            const link = document.createElement("a");
+            link.className = "site";
+            link.href = "/" + encodeURIComponent(slug);
+
+            const name = document.createElement("span");
+            name.className = "site-name";
+            name.textContent = formatName(file.name);
+
+            const action = document.createElement("span");
+            action.className = "site-action";
+            action.textContent = "Voir le site";
+
+            link.append(name, action);
+            container.appendChild(link);
+        });
+
+    } catch (error) {
+        container.replaceChildren();
+
+        const status = document.createElement("div");
+        status.id = "status";
+        status.textContent = error.message;
+        container.appendChild(status);
+    }
 }
 
-for(const project of projects){
-const link=document.createElement("a");
-link.className="site";
-link.href="/"+encodeURIComponent(project.slug);
-
-const title=document.createElement("strong");
-title.textContent=project.title;
-
-const action=document.createElement("span");
-action.textContent="Voir le site";
-
-link.append(title,action);
-list.append(link);
-}
-}catch(error){
-count.textContent="Indisponible";
-list.replaceChildren();
-const msg=document.createElement("div");
-msg.className="message";
-msg.textContent=error.message+" Vérifie que le dépôt GitHub est public.";
-list.append(msg);
-}
-}
-
-loadProjects();
+loadSites();
 </script>
+
 </body>
 </html>

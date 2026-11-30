@@ -155,7 +155,7 @@ async function loadSites() {
 
             const link = document.createElement("a");
             link.className = "site";
-            link.href = "/" + encodeURIComponent(slug);
+            link.href = "/sites/" + encodeURIComponent(slug) + ".html";
 
             const name = document.createElement("span");
             name.className = "site-name";

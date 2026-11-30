@@ -1,0 +1,9 @@
+Dépose ici un fichier HTML par site client.
+
+Exemple :
+  sites/maxime-ragne-plomberie.html
+
+Le fichier sera automatiquement listé sur la page d'accueil et accessible à :
+  /maxime-ragne-plomberie
+
+Pas de config.json à créer.

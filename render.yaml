@@ -7,5 +7,9 @@ services:
     staticPublishPath: .
     routes:
       - type: rewrite
-        source: /Maxime_Ragne_Plomberie
-        destination: /sites/Maxime_Ragne_Plomberie.html
+        source: /:slug
+        destination: /sites/:slug.html
+
+      - type: rewrite
+        source: /:slug/
+        destination: /sites/:slug.html
